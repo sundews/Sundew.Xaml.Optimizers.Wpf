@@ -16,7 +16,7 @@ using NSubstitute;
 using Sundew.Xaml.Optimization;
 using Sundew.Xaml.Optimization.Xml;
 using Sundew.Xaml.Optimizers.Wpf.ResourceDictionary;
-using Xunit;
+using TUnit.Core;
 
 public class ResourceDictionaryOptimizerTests
 {
@@ -29,7 +29,7 @@ public class ResourceDictionaryOptimizerTests
         this.projectInfo = ProjectInfoHelper.ForTesting<ResourceDictionaryOptimizerTests>(false);
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ThereIsNothingToOptimize_Then_ResultShouldBeSameAsInput()
     {
         var input = $@"<ResourceDictionary 
@@ -51,11 +51,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Should().BeEmpty();
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereAreNestedMergedResourceDictionaries_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType}
@@ -117,11 +117,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionary_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -159,11 +159,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedUncategorizedResourceDictionaryAndReplaceUncategorizedIsNotSet_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -187,11 +187,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Should().BeEmpty();
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionaryMarkedWithReplaceCategory_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -231,11 +231,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionaryMarkedWithRemoveCategory_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -274,11 +274,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionaryMarkedWithRemoveCategoryInDesignNamespace_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -323,11 +323,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionaryMarkedWithRemoveCategoryInSxDesignNamespace_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""
@@ -374,11 +374,11 @@ public class ResourceDictionaryOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("UserControl")]
-    [InlineData("Page")]
-    [InlineData("Window")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("UserControl")]
+    [Arguments("Page")]
+    [Arguments("Window")]
     public async Task Optimize_When_ThereIsOneMergedResourceDictionaryMarkedWithRemoveCategoryWithSxInDesignNamespace_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType} x:Class=""Sundew.Xaml.Optimizer.Sample""

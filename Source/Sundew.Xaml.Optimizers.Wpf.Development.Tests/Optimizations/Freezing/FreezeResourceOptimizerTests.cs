@@ -16,7 +16,7 @@ using NSubstitute;
 using Sundew.Xaml.Optimization;
 using Sundew.Xaml.Optimization.Xml;
 using Sundew.Xaml.Optimizers.Wpf.Freezing;
-using Xunit;
+using TUnit.Core;
 
 public class FreezeResourceOptimizerTests
 {
@@ -29,7 +29,7 @@ public class FreezeResourceOptimizerTests
         this.projectInfo = ProjectInfoHelper.ForTesting<FreezeResourceOptimizerTests>(false);
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_DocumentContainsFrozenAndUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -58,7 +58,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_DocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -84,7 +84,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_PresentationOptionsNamespaceIsAlreadyReferencedAndDocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -113,7 +113,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_PresentationOptionsNamespaceIsAlreadyReferencedButNotAddedToIgnorableAndDocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -140,7 +140,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_IgnorableAlreadyExistsAndDocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -170,7 +170,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_PresentationOptionsNamespaceIsAlreadyReferencedAndIgnorableAlreadyExistsAndDocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -201,7 +201,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_PresentationOptionsNamespaceIsReferencedWithDifferentPrefixAndDocumentContainsUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -232,7 +232,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceDictionaryContainsNestedResourcesWithUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -275,7 +275,7 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceDictionaryContainsNestedResourceDictionaryWithUnfrozenResources_Then_ResultShouldBeExpectedResult()
     {
         var input = $@"<ResourceDictionary
@@ -314,11 +314,11 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("Window")]
-    [InlineData("Page")]
-    [InlineData("UserControl")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("Window")]
+    [Arguments("Page")]
+    [Arguments("UserControl")]
     public async Task Optimize_When_RootTypeContainsUnfrozenResources_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType}
@@ -348,11 +348,11 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Application")]
-    [InlineData("Window")]
-    [InlineData("Page")]
-    [InlineData("UserControl")]
+    [Test]
+    [Arguments("Application")]
+    [Arguments("Window")]
+    [Arguments("Page")]
+    [Arguments("UserControl")]
     public async Task Optimize_When_RootTypeContainsUnfrozenResourcesNestedInResourceDictionary_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType}
@@ -386,10 +386,10 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Window")]
-    [InlineData("Page")]
-    [InlineData("UserControl")]
+    [Test]
+    [Arguments("Window")]
+    [Arguments("Page")]
+    [Arguments("UserControl")]
     public async Task Optimize_When_RootTypeContainsNestedUnfrozenResourcesInResourceDictionary_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType}
@@ -427,10 +427,10 @@ public class FreezeResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Theory]
-    [InlineData("Window")]
-    [InlineData("Page")]
-    [InlineData("UserControl")]
+    [Test]
+    [Arguments("Window")]
+    [Arguments("Page")]
+    [Arguments("UserControl")]
     public async Task Optimize_When_RootTypeContainsNestedUnfrozenResources_Then_ResultShouldBeExpectedResult(string rootType)
     {
         var input = $@"<{rootType}

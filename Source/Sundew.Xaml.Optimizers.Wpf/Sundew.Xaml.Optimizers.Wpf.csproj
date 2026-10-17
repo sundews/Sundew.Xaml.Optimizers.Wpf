@@ -25,6 +25,7 @@
     <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
     <NuspecFile>Sundew.Xaml.Optimizers.Wpf.nuspec</NuspecFile>
     <NoWarn>$(NoWarn);NU5128;NU1701</NoWarn>
+    <PolySharpExcludeGeneratedTypes>System.Runtime.CompilerServices.ModuleInitializerAttribute</PolySharpExcludeGeneratedTypes>
     <SxowPath>$(AssemblyName).dll</SxowPath>
   </PropertyGroup>
 

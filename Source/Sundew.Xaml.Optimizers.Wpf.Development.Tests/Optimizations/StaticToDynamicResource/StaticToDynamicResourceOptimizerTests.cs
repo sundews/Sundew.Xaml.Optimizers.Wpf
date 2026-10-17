@@ -16,7 +16,7 @@ using NSubstitute;
 using Sundew.Xaml.Optimization;
 using Sundew.Xaml.Optimization.Xml;
 using Sundew.Xaml.Optimizers.Wpf.StaticToDynamicResource;
-using Xunit;
+using TUnit.Core;
 
 public class StaticToDynamicResourceOptimizerTests
 {
@@ -29,7 +29,7 @@ public class StaticToDynamicResourceOptimizerTests
         this.projectInfo = ProjectInfoHelper.ForTesting<StaticToDynamicResourceOptimizerTests>(false);
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceKeyContainsDynamicMarkerAndIsNotInSameDictionary_Then_StaticResourceShouldBeDynamicResource()
     {
         var input = $@"<ResourceDictionary
@@ -56,7 +56,7 @@ public class StaticToDynamicResourceOptimizerTests
         result.XamlFileChanges.Single().File.Document.ToString().Should().Be(XDocument.Parse(expectedResult).ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceKeyContainsDynamicMarkerAndIsInSameDictionary_Then_StaticResourceShouldBeStaticResource()
     {
         var input = $@"<ResourceDictionary
@@ -76,7 +76,7 @@ public class StaticToDynamicResourceOptimizerTests
         result.XamlFileChanges.Should().BeEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceKeyContainsDynamicMarkerAndIsWithinStoryBoard_Then_StaticResourceShouldBeStaticResource()
     {
         var input = $@"<ResourceDictionary
@@ -98,7 +98,7 @@ public class StaticToDynamicResourceOptimizerTests
         result.XamlFileChanges.Should().BeEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Optimize_When_ResourceKeyDoesNotContainDynamicMarker_Then_StaticResourceShouldNotBeChanged()
     {
         var input = $@"<ResourceDictionary

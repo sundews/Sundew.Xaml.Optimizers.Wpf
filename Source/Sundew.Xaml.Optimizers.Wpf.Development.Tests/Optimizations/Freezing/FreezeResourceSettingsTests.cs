@@ -9,11 +9,11 @@ namespace Sundew.Xaml.Optimizers.Wpf.Development.Tests.Optimizations.Freezing;
 
 using AwesomeAssertions;
 using Sundew.Xaml.Optimizers.Wpf.Freezing;
-using Xunit;
+using TUnit.Core;
 
 public class FreezeResourceSettingsTests
 {
-    [Fact]
+    [Test]
     public void DeserializeObject_When_IncludeFrameworkTypesIsNotSpecified_Then_ResultShouldBeTrue()
     {
         var text = "{}";

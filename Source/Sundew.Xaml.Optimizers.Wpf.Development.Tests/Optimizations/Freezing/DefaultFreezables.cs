@@ -17,7 +17,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using Sundew.Xaml.Optimizers.Wpf.Freezing;
-using Xunit;
+using TUnit.Core;
 
 /// <summary>Contains the collection of default freezables.</summary>
 public class DefaultFreezables
@@ -273,7 +273,7 @@ public class DefaultFreezables
         typeof(BitmapEffectCollection),
     };
 
-    [Fact]
+    [Test]
     public void DefaultFreezablesShouldMatchFrameworkFreezablesList()
     {
         FreezeResourceOptimizer.DefaultFreezables.SequenceEqual(Types.Select(x => x.Name));

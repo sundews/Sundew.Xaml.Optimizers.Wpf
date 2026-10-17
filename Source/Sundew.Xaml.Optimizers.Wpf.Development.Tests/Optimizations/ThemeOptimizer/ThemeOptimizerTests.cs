@@ -18,7 +18,6 @@ using Sundew.Base.Collections;
 using Sundew.Xaml.Optimization;
 using Sundew.Xaml.Optimization.Xml;
 using Sundew.Xaml.Optimizers.Wpf.Theme;
-using Xunit;
 
 public class ThemeOptimizerTests
 {
@@ -35,7 +34,7 @@ public class ThemeOptimizerTests
         this.projectInfo = ProjectInfoHelper.ForTesting<ThemeOptimizerTests>(false, projectDirectory: new FileInfo(typeof(ThemeOptimizerTests).Assembly.Location).Directory?.FullName ?? string.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task OptimizeAsync_Then_ResultShouldBeExpectedResult()
     {
         var testee = new ThemeOptimizer(new ThemeOptimizerSettings("Themes", "Modes"));
