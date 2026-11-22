@@ -7,7 +7,7 @@
 
 namespace Sundew.Xaml.Optimizers.Wpf.Freezing;
 
-/// <summary>Contains the collection of default freezables.</summary>
+/// <content>Contains the collection of default freezables.</content>
 public partial class FreezeResourceOptimizer
 {
     internal static readonly string[] DefaultFreezables =
