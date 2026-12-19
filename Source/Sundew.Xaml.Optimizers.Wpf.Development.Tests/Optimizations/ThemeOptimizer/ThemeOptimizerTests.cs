@@ -44,6 +44,56 @@ public class ThemeOptimizerTests
         result.IsSuccess.Should().BeTrue();
     }
 
+    [Test]
+    public async Task OptimizeAsync_Then_UpdatedFilesShouldKeepTheirLineCount()
+    {
+        var testee = new ThemeOptimizer(new ThemeOptimizerSettings("Themes", "Modes"));
+
+        var result = await testee.OptimizeAsync(await this.GetXamlFiles(), this.xamlPlatformInfo, this.projectInfo);
+
+        var updatedFiles = result.XamlFileChanges.Where(x => x.Action == XamlFileAction.Update).Select(x => x.File).ToArray();
+        updatedFiles.Select(x => Path.GetFileName(Path.GetDirectoryName(x.Reference.Path)) + "/" + Path.GetFileName(x.Reference.Path))
+            .Should().Contain(["Modes/Light.xaml", "Modes/Dark.xaml"]);
+        foreach (var updatedFile in updatedFiles)
+        {
+            var sourceDocument = XDocument.Parse(await File.ReadAllTextAsync(updatedFile.Reference.Path), LoadOptions.PreserveWhitespace);
+            CountLineBreaksInText(updatedFile.Document).Should().Be(CountLineBreaksInText(sourceDocument), updatedFile.Reference.Path);
+        }
+    }
+
+    [Test]
+    public async Task OptimizeAsync_When_ThemeModeHasNoMergedDictionaries_Then_SharedModeFileShouldBeMergedRightAfterTheStartTag()
+    {
+        var testee = new ThemeOptimizer(new ThemeOptimizerSettings("Themes", "Modes"));
+
+        var result = await testee.OptimizeAsync(await this.GetXamlFiles(), this.xamlPlatformInfo, this.projectInfo);
+
+        var skyLight = result.XamlFileChanges.Single(x => x.Action == XamlFileAction.Update && x.File.Reference.Path.EndsWith(Path.Combine("Sky", "Modes", "Light.xaml"), StringComparison.Ordinal)).File;
+        var mergedDictionaries = skyLight.Document.Root?.FirstNode as XElement;
+        mergedDictionaries?.Name.LocalName.Should().Be("ResourceDictionary.MergedDictionaries");
+        mergedDictionaries?.Elements().Select(x => x.Attribute("Source")?.Value).Should().ContainSingle().Which.Should().EndWith("Modes/Light/Shared.xaml");
+        CountLineBreaksInText(mergedDictionaries!).Should().Be(0);
+    }
+
+    [Test]
+    public async Task OptimizeAsync_When_ThemeModeHasMergedDictionaries_Then_SharedModeFileShouldBeMergedOnTheLineOfTheLastMergedDictionary()
+    {
+        var testee = new ThemeOptimizer(new ThemeOptimizerSettings("Themes", "Modes"));
+
+        var result = await testee.OptimizeAsync(await this.GetXamlFiles(), this.xamlPlatformInfo, this.projectInfo);
+
+        var forrestLight = result.XamlFileChanges.Single(x => x.Action == XamlFileAction.Update && x.File.Reference.Path.EndsWith(Path.Combine("Forrest", "Modes", "Light.xaml"), StringComparison.Ordinal)).File;
+        var mergedDictionaryElements = forrestLight.Document.Descendants().Single(x => x.Name.LocalName == "ResourceDictionary.MergedDictionaries").Elements().ToArray();
+        mergedDictionaryElements.Should().HaveCount(2);
+        mergedDictionaryElements[0].NextNode.Should().BeOfType<XText>().Which.Value.Should().Be(" ");
+        mergedDictionaryElements[1].Attribute("Source")?.Value.Should().EndWith("Modes/Light/Shared.xaml");
+    }
+
+    private static int CountLineBreaksInText(XContainer container)
+    {
+        return container.DescendantNodes().OfType<XText>().Sum(x => x.Value.Count(c => c == '\n'));
+    }
+
     private static string GetLineEnding(XDocument xDocument)
     {
         var element = xDocument.Root;

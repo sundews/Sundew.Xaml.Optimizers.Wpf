@@ -127,7 +127,7 @@ public class ThemeOptimizer : IXamlOptimizer
         var sharedThemeModeUris = sharedResourceFiles.Select(xamlFile => this.PrepareSharedFiles(xamlFile, resource.DirectoryInfo, resourceFiles, resourceDictionaryType, additionalFiles, xamlPlatformInfo, projectInfo)).ToArray();
 
         // Add MergedRDs sharedXamlFile to themeModeData.ThemeMode.MainXamlFile ThemeModeResourceDictionary
-        var wasChanged = this.AddResources(resource.MainXamlFile.Document, sharedThemeModeUris, resourceDictionaryType, resource.MainXamlFile.LineEndings, xamlPlatformInfo);
+        var wasChanged = this.AddResources(resource.MainXamlFile.Document, sharedThemeModeUris, resourceDictionaryType, xamlPlatformInfo);
         if (wasChanged)
         {
             // Update themeModeData.ThemeMode.MainXamlFile
@@ -135,19 +135,20 @@ public class ThemeOptimizer : IXamlOptimizer
         }
     }
 
-    private bool AddResources(XDocument xDocument, Uri[] sharedResourceUris, XamlType resourceDictionaryXamlType, string lineEndings, XamlPlatformInfo xamlPlatformInfo)
+    private bool AddResources(XDocument xDocument, Uri[] sharedResourceUris, XamlType resourceDictionaryXamlType, XamlPlatformInfo xamlPlatformInfo)
     {
         if (sharedResourceUris.Length == 0)
         {
             return false;
         }
 
+        // Nothing is added on a line of its own: the optimized xaml must keep the line count of its source,
+        // so that compiler messages, debugging and XAML Hot Reload map to the right line.
         var mergedResourceDictionaryElement = xDocument.XPathSelectElement(
             Constants.DefaultResourceDictionaryMergedDictionariesXPath,
             xamlPlatformInfo.XmlNamespaceResolver);
         if (!mergedResourceDictionaryElement.HasValue)
         {
-            mergedResourceDictionaryElement = new XElement(xamlPlatformInfo.SystemResourceDictionaryName + Constants.MergedDictionaries);
             var resourceDictionaryElement = xDocument.XPathSelectElement(
                 Constants.DefaultResourceDictionaryXPath,
                 xamlPlatformInfo.XmlNamespaceResolver);
@@ -156,25 +157,29 @@ public class ThemeOptimizer : IXamlOptimizer
                 return false;
             }
 
-            resourceDictionaryElement.AddFirst(new XText(lineEndings), new XText("    "), mergedResourceDictionaryElement);
+            // Placed right after the start tag of the resource dictionary, on the same line.
+            mergedResourceDictionaryElement = new XElement(xamlPlatformInfo.SystemResourceDictionaryName + Constants.MergedDictionaries);
+            resourceDictionaryElement.AddFirst(mergedResourceDictionaryElement);
         }
 
+        // Placed after the last merged dictionary on its line, or right after the start tag when there is none.
+        XElement? previousElement = mergedResourceDictionaryElement.Elements().LastOrDefault();
         foreach (var sharedResourceUri in sharedResourceUris)
         {
-            var resourceDictionaryElement = new XElement(resourceDictionaryXamlType.Namespace + resourceDictionaryXamlType.Name);
-            resourceDictionaryElement.Add(new XAttribute(Constants.SourceText, sharedResourceUri.OriginalString));
-            if (mergedResourceDictionaryElement.PreviousNode is XText previousTextNode)
+            var resourceDictionaryElement = new XElement(
+                resourceDictionaryXamlType.Namespace + resourceDictionaryXamlType.Name,
+                new XAttribute(Constants.SourceText, sharedResourceUri.OriginalString));
+            if (previousElement == null)
             {
-                var replace = previousTextNode.Value.Replace(lineEndings, string.Empty);
-                mergedResourceDictionaryElement.Add(new XText(lineEndings + replace + replace), resourceDictionaryElement);
+                mergedResourceDictionaryElement.AddFirst(resourceDictionaryElement);
             }
             else
             {
-                mergedResourceDictionaryElement.Add(new XText(lineEndings + "        "), resourceDictionaryElement);
+                previousElement.AddAfterSelf(new XText(" "), resourceDictionaryElement);
             }
-        }
 
-        mergedResourceDictionaryElement.LastNode.AddAfterSelf(new XText(lineEndings + "    "));
+            previousElement = resourceDictionaryElement;
+        }
 
         return true;
     }
@@ -191,7 +196,7 @@ public class ThemeOptimizer : IXamlOptimizer
         var sharedThemeModeLinkPath = Path.Combine(Path.Combine(Path.GetDirectoryName(sharedXamlFile.Reference.Id) ?? string.Empty, resourceDirectoryInfo.Name), Path.GetFileName(sharedXamlFile.Reference.Path));
 
         var xDocument = new XDocument(sharedXamlFile.Document);
-        this.AddResources(xDocument, resourceFiles.Select(x => this.GetXamlSourceUri(x.Reference.Id, projectInfo)).ToArray(), resourceDictionaryType, sharedXamlFile.LineEndings, xamlPlatformInfo);
+        this.AddResources(xDocument, resourceFiles.Select(x => this.GetXamlSourceUri(x.Reference.Id, projectInfo)).ToArray(), resourceDictionaryType, xamlPlatformInfo);
 
         // Output to intermediate file
         var fileInfo = new FileInfo(Path.Combine(projectInfo.IntermediateDirectory.FullName, sharedThemeModeLinkPath));
