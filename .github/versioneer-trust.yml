@@ -1,0 +1,13 @@
+# Which builds may release Sundew.Xaml.Optimizers.Wpf. An admin applies this file to the Versioneer server; the build doesn't read it:
+#   vnr trust apply -f .github/versioneer-trust.yml --server <url> --key-id admin --private-key admin.pem
+account: sundews
+package: nuget/Sundew.Xaml.Optimizers.Wpf
+policies:
+  - name: github-xaml-optimizers-wpf # unique in the account
+    issuer: github
+    match:
+      repository: sundews/Sundew.Xaml.Optimizers.Wpf
+      workflow: .github/workflows/dotnet.yml
+      # master: a commit message with "=> release" releases from master
+      ref: ["refs/heads/master", "refs/heads/release/*", "refs/tags/release"]
+    allow: [stable]

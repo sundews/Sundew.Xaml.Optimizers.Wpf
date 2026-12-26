@@ -3,6 +3,8 @@
     <Deterministic>true</Deterministic>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <Version>3.0</Version>
+    <!-- Local builds count on from the last release tag. CI gets its version from vnr, and a Version that is raised here raises the bump. -->
+    <SppReleaseTagFormat>v.{Version}</SppReleaseTagFormat>
     <OutputPath>bin/$(Configuration)</OutputPath>
     <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
